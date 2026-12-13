@@ -1,0 +1,2 @@
+NSMicrophoneUsageDescription = "シャドーイング練習中の声を録音します。録音はこの端末に保存されます。";
+NSLocalNetworkUsageDescription = "シャドーイングレッスンを読み込むためにレッスンサーバーへ接続します。";

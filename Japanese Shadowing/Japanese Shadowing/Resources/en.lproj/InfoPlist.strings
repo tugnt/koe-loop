@@ -1,0 +1,2 @@
+NSMicrophoneUsageDescription = "Koe Loop records your voice during shadowing practice. Recordings stay on this device.";
+NSLocalNetworkUsageDescription = "Koe Loop connects to its lesson server to load shadowing lessons.";

@@ -1,0 +1,28 @@
+# macOS and editor metadata
+.DS_Store
+*.xcuserstate
+xcuserdata/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Xcode build products
+DerivedData/
+**/DerivedData/
+build/
+**/build/
+*.dSYM/
+*.ipa
+*.xcarchive/
+
+# Backend data and private engineering notes
+/data/
+/docs/engineering-maintainability/
