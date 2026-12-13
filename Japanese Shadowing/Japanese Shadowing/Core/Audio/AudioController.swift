@@ -188,12 +188,17 @@ final class AudioController: AudioControlling {
         }
     }
 
+    // AVPlayer retains defaultRate across item changes. A take must play at its recorded speed.
+    static func configurePlaybackRate(on player: AVPlayer, referenceRate: Float?) {
+        player.defaultRate = referenceRate ?? 1
+    }
+
     private func startPlayback() async throws {
         let id = generation
         let started = ContinuousClock.now
         do {
             try await activate(recording: false)
-            if playingReference { player.defaultRate = referenceRate }
+            Self.configurePlaybackRate(on: player, referenceRate: playingReference ? referenceRate : nil)
             player.play()
             try await PlaybackStartup.wait(startedAt: started) {
                 try self.checkOperation(id)

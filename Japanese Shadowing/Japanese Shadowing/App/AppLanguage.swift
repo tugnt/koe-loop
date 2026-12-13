@@ -20,12 +20,4 @@ enum AppCopy {
     static func text(_ key: String, language: AppLanguage, _ arguments: CVarArg...) -> String {
         String(format: text(key, language: language), locale: language.locale, arguments: arguments)
     }
-
-    static func text(_ ja: String, _ en: String, language: AppLanguage) -> String {
-        language.isJapanese ? ja : en
-    }
-
-    static func text(_ ja: String, _ en: String, language: AppLanguage, arguments: [CVarArg]) -> String {
-        String(format: text(ja, en, language: language), locale: language.locale, arguments: arguments)
-    }
 }

@@ -5,6 +5,26 @@ import Testing
 
 @MainActor
 struct PracticeSessionTests {
+    @Test func recordingPreemptsSuspendedReferencePreparation() async throws {
+        let audio = FakeAudio()
+        let preparation = AudioStartup()
+        audio.preparation = preparation
+        let model = try await session(audio: audio)
+        let playback = try #require(model.listen())
+        await preparation.waitUntilRequested()
+        #expect(model.phase == .startingPlayback)
+        let capture = try #require(model.startRecording())
+        await capture.value
+        #expect(model.phase == .recording)
+        #expect(playback.isCancelled)
+        preparation.confirm()
+        await playback.value
+        #expect(model.phase == .recording)
+        #expect(audio.actions == ["prepare", "stop", "record"])
+        model.stop()
+        #expect(model.phase == .reviewing)
+    }
+
     @Test func recordingWithoutReferencePersistsTheFullTakeDuration() async throws {
         let audio = FakeAudio()
         audio.recordingDuration = 120
@@ -420,6 +440,7 @@ private final class FakeAudio: AudioControlling {
     var referenceError: AudioError?
     var recordingDuration: TimeInterval = 0
     private(set) var actions: [String] = []
+    var preparation: AudioStartup?
     var startup: AudioStartup?
     private(set) var referenceElapsed: TimeInterval = 0
     private(set) var lastRecordingDuration: TimeInterval = 0
@@ -430,6 +451,7 @@ private final class FakeAudio: AudioControlling {
 
     func prepare(_ clip: PracticeClip) async throws {
         actions.append("prepare")
+        await preparation?.waitForConfirmation()
         if let referenceError { throw referenceError }
     }
     func playReference() async throws { actions.append("listen") }

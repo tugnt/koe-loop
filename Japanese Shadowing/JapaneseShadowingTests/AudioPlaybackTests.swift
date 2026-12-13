@@ -8,6 +8,17 @@ import os
 @Suite(.serialized)
 @MainActor
 struct AudioPlaybackTests {
+    @Test(arguments: [Float(0.75), Float(1.5)])
+    func recordedTakeUsesNaturalSpeedBetweenReferencePlays(rate: Float) {
+        let player = AVPlayer()
+        AudioController.configurePlaybackRate(on: player, referenceRate: rate)
+        #expect(player.defaultRate == rate)
+        AudioController.configurePlaybackRate(on: player, referenceRate: nil)
+        #expect(player.defaultRate == 1)
+        AudioController.configurePlaybackRate(on: player, referenceRate: rate)
+        #expect(player.defaultRate == rate)
+    }
+
     @Test func coldAndWarmPreparationValidatesPlayableAudioAndReusesOneDownload() async throws {
         let clip = try #require(PracticeTestData.part.practiceClip(for: PracticeTestData.dialogues[0]))
         let source = FileManager.default.temporaryDirectory.appending(path: "\(UUID()).wav")

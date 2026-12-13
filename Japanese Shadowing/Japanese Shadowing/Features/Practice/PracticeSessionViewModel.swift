@@ -91,7 +91,7 @@ final class PracticeSessionViewModel {
 
     @discardableResult
     func startRecording() -> Task<Void, Never>? {
-        guard !closed, phase == .ready || phase == .listening else { return nil }
+        guard !closed, phase == .ready || phase == .startingPlayback || phase == .listening else { return nil }
         invalidateOperation()
         audio.stopPlayback()
         errorMessage = nil

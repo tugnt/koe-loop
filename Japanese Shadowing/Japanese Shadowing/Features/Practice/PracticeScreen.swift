@@ -83,37 +83,35 @@ struct PracticeScreen: View {
                         .background(Theme.surface, in: Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(copy("戻る", "Back"))
+                .accessibilityLabel(AppCopy.text("Back", language: language))
             }
 
             ToolbarItem(placement: .principal) {
-                Text(copy("練習", "Practice"))
+                Text(AppCopy.text("Practice", language: language))
                     .font(.headline)
             }
 
             ToolbarItem(placement: .topBarTrailing) {
                 if model.phase == .completed {
-                    Button(copy("完了", "Done")) { dismiss() }
+                    Button(AppCopy.text("common.done", language: language)) { dismiss() }
                 } else {
                     Menu {
-                        Button(copy("音声を最初から再生", "Restart audio"), systemImage: "arrow.counterclockwise") {
+                        Button(AppCopy.text("Restart audio", language: language), systemImage: "arrow.counterclockwise")
+                        {
                             model.seekReference(to: 0)
                         }
                         .disabled(!canControlReference)
 
                         Button(
-                            copy(
-                                showsTranscript ? "テキストを隠す" : "テキストを表示",
-                                showsTranscript ? "Hide text" : "Show text"),
+                            AppCopy.text(showsTranscript ? "Hide text" : "Show text", language: language),
                             systemImage: showsTranscript ? "eye.slash" : "eye"
                         ) {
                             showsTranscript.toggle()
                         }
 
                         Button(
-                            copy(
-                                showsTranslation ? "翻訳を隠す" : "翻訳を表示",
-                                showsTranslation ? "Hide translation" : "Show translation"),
+                            AppCopy.text(
+                                showsTranslation ? "Hide translation" : "Show translation", language: language),
                             systemImage: "character.bubble"
                         ) {
                             showsTranslation.toggle()
@@ -124,18 +122,16 @@ struct PracticeScreen: View {
                             .frame(width: 44, height: 44)
                             .background(Theme.surface, in: Circle())
                     }
-                    .accessibilityLabel(copy("その他の操作", "More options"))
+                    .accessibilityLabel(AppCopy.text("More options", language: language))
                 }
             }
         }
-        .alert(copy("録音を破棄しますか？", "Discard this take?"), isPresented: discardAlertPresented) {
+        .alert(AppCopy.text("practice.discardConfirmation", language: language), isPresented: discardAlertPresented) {
             Button(discardConfirmationTitle, role: .destructive) { confirmDiscardAction() }
-            Button(copy("キャンセル", "Cancel"), role: .cancel) { discardAction = nil }
+            Button(AppCopy.text("Cancel", language: language), role: .cancel) { discardAction = nil }
         } message: {
             Text(
-                copy(
-                    "録音はまだ保存されていません。画面を離れると削除されます。",
-                    "This recording is not saved yet. Leaving practice will delete it."))
+                AppCopy.text("This recording is not saved yet. Leaving practice will delete it.", language: language))
         }
         .onAppear { navigationGuard.updateTakeProtection(model.phase.protectsUnfinishedTake) }
         .onChange(of: navigationGuard.exitRequestID) { _, _ in
@@ -168,9 +164,9 @@ struct PracticeScreen: View {
 
     private var discardConfirmationTitle: String {
         switch discardAction {
-        case .leave: copy("録音を破棄", "Discard take")
-        case .retry: copy("録音を破棄して再録音", "Discard and record again")
-        case nil: copy("録音を破棄", "Discard take")
+        case .leave: AppCopy.text("practice.discardTake", language: language)
+        case .retry: AppCopy.text("Discard and record again", language: language)
+        case nil: AppCopy.text("practice.discardTake", language: language)
         }
     }
 
@@ -240,7 +236,7 @@ struct PracticeScreen: View {
     }
 
     private var dialogueHeading: some View {
-        Text(copy("会話 %lld", "Dialogue %lld", dialogue.dialogueNo))
+        Text(AppCopy.text("Dialogue %lld", language: language, dialogue.dialogueNo))
             .font(.largeTitle.weight(.bold))
             .foregroundStyle(Theme.primaryText)
             .accessibilityAddTraits(.isHeader)
@@ -261,11 +257,11 @@ struct PracticeScreen: View {
             : ""
         let difficulty: String
         switch rawDifficulty {
-        case "Trung cấp": difficulty = copy("中級", "Intermediate")
-        case "上級", "Thượng cấp": difficulty = copy("上級", "Advanced")
+        case "Trung cấp": difficulty = AppCopy.text("Intermediate", language: language)
+        case "上級", "Thượng cấp": difficulty = AppCopy.text("Advanced", language: language)
         default: difficulty = rawDifficulty
         }
-        let part = copy("パート %lld", "Part %lld", destination.partNumber)
+        let part = AppCopy.text("Part %lld", language: language, destination.partNumber)
         return difficulty.isEmpty ? part : "\(part) · \(difficulty)"
     }
 
@@ -275,9 +271,7 @@ struct PracticeScreen: View {
                 showsTranscript.toggle()
             } label: {
                 Label(
-                    copy(
-                        showsTranscript ? "テキストを隠す" : "テキストを表示",
-                        showsTranscript ? "Hide text" : "Show text"),
+                    AppCopy.text(showsTranscript ? "Hide text" : "Show text", language: language),
                     systemImage: showsTranscript ? "eye" : "eye.slash"
                 )
                 .frame(minHeight: 44)
@@ -290,7 +284,7 @@ struct PracticeScreen: View {
                 showsTranslation.toggle()
             } label: {
                 HStack(spacing: 7) {
-                    Text(copy("翻訳", "Translation"))
+                    Text(AppCopy.text("Translation", language: language))
                     Image(systemName: showsTranslation ? "minus" : "plus")
                         .font(.caption.weight(.semibold))
                 }
@@ -342,7 +336,7 @@ struct PracticeScreen: View {
                     }
                 }
             } else {
-                Text(copy("テキストを非表示にしています", "Transcript hidden"))
+                Text(AppCopy.text("Transcript hidden", language: language))
                     .font(.subheadline)
                     .foregroundStyle(Theme.muted)
                     .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
@@ -378,7 +372,7 @@ struct PracticeScreen: View {
                 }
                 .tint(Theme.ink)
                 .disabled(!canControlReference)
-                .accessibilityLabel(copy("音声の再生位置", "Audio position"))
+                .accessibilityLabel(AppCopy.text("Audio position", language: language))
 
                 HStack {
                     Text(timeLabel(isSeeking ? seekPosition : audio.referenceElapsed))
@@ -400,10 +394,10 @@ struct PracticeScreen: View {
 
     private var practiceStep: String {
         switch model.phase {
-        case .startingRecording, .recording, .finalizing, .failure: copy("発話練習", "Speak")
-        case .reviewing, .saving, .completed: copy("確認", "Review")
-        case .ready where destination.clip == nil: copy("発話練習", "Speak")
-        default: copy("聞く", "Listen")
+        case .startingRecording, .recording, .finalizing, .failure: AppCopy.text("Speak", language: language)
+        case .reviewing, .saving, .completed: AppCopy.text("Review", language: language)
+        case .ready where destination.clip == nil: AppCopy.text("Speak", language: language)
+        default: AppCopy.text("Listen", language: language)
         }
     }
 
@@ -417,21 +411,21 @@ struct PracticeScreen: View {
     private var playerStatus: String {
         switch model.phase {
         case .startingPlayback, .startingRecording, .finalizing:
-            copy("準備中…", "Getting ready…")
+            AppCopy.text("Getting ready…", language: language)
         case .ready:
-            copy("準備完了", "Ready")
+            AppCopy.text("Ready", language: language)
         case .listening:
-            audio.isPlaying ? copy("再生中", "Playing") : copy("一時停止中", "Paused")
+            audio.isPlaying ? AppCopy.text("Playing", language: language) : AppCopy.text("Paused", language: language)
         case .recording:
-            copy("録音中", "Recording")
+            AppCopy.text("Recording", language: language)
         case .reviewing:
-            copy("録音の確認", "Reviewing your take")
+            AppCopy.text("Reviewing your take", language: language)
         case .saving:
-            copy("保存中…", "Saving practice…")
+            AppCopy.text("Saving practice…", language: language)
         case .completed:
-            copy("完了", "Completed")
+            AppCopy.text("Completed", language: language)
         case .failure:
-            copy("音声を利用できません", "Audio unavailable")
+            AppCopy.text("Audio unavailable", language: language)
         }
     }
 
@@ -443,19 +437,18 @@ struct PracticeScreen: View {
             Button {
                 model.startRecording()
             } label: {
-                Label(copy("録音開始", "Start speaking"), systemImage: "mic")
+                Label(AppCopy.text("Start speaking", language: language), systemImage: "mic")
                     .font(.headline)
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .background(Theme.ink.opacity(0.09), in: RoundedRectangle(cornerRadius: 16))
             }
             .buttonStyle(.plain)
             .foregroundStyle(Theme.ink)
-            .disabled(model.phase == .startingPlayback)
 
         case .startingRecording, .finalizing:
             HStack(spacing: 10) {
                 ProgressView()
-                Text(copy("準備中…", "Getting ready…"))
+                Text(AppCopy.text("Getting ready…", language: language))
                     .font(.subheadline)
             }
             .frame(maxWidth: .infinity, minHeight: 52)
@@ -463,7 +456,7 @@ struct PracticeScreen: View {
         case .saving:
             HStack(spacing: 10) {
                 ProgressView()
-                Text(copy("練習を保存中…", "Saving practice…"))
+                Text(AppCopy.text("practice.savingProgress", language: language))
                     .font(.subheadline)
             }
             .frame(maxWidth: .infinity, minHeight: 52)
@@ -473,7 +466,7 @@ struct PracticeScreen: View {
                 RecordingElapsed(audio: audio)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Button(action: model.stop) {
-                    Label(copy("録音停止", "Stop recording"), systemImage: "stop.fill")
+                    Label(AppCopy.text("Stop recording", language: language), systemImage: "stop.fill")
                         .frame(maxWidth: .infinity, minHeight: 54)
                 }
                 .buttonStyle(RecordingActionStyle())
@@ -489,24 +482,24 @@ struct PracticeScreen: View {
 
         case .failure:
             if model.microphoneDenied, let settings = URL(string: UIApplication.openSettingsURLString) {
-                Button(copy("設定を開く", "Open Settings")) { openURL(settings) }
+                Button(AppCopy.text("Open Settings", language: language)) { openURL(settings) }
                     .buttonStyle(.bordered)
             }
             Button(action: { Task { await model.retry() } }) {
-                Label(copy("もう一度試す", "Try again"), systemImage: "arrow.clockwise")
+                Label(AppCopy.text("practice.retry", language: language), systemImage: "arrow.clockwise")
                     .frame(maxWidth: .infinity, minHeight: 54)
             }
             .buttonStyle(PrimaryActionStyle())
 
         case .completed:
-            Label(copy("練習を保存しました", "Practice saved"), systemImage: "checkmark.circle")
+            Label(AppCopy.text("Practice saved", language: language), systemImage: "checkmark.circle")
                 .font(.subheadline)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if destination.clip != nil {
                 Button {
                     model.listen()
                 } label: {
-                    Label(copy("もう一度聞く", "Listen again"), systemImage: "play.fill")
+                    Label(AppCopy.text("Listen again", language: language), systemImage: "play.fill")
                         .frame(maxWidth: .infinity, minHeight: 48)
                 }
                 .buttonStyle(SecondaryActionStyle())
@@ -517,7 +510,7 @@ struct PracticeScreen: View {
     private var transportControls: some View {
         HStack(spacing: 8) {
             playbackRateMenu
-            transportButton(copy("5秒戻る", "Back 5 seconds"), symbol: "gobackward.5") {
+            transportButton(AppCopy.text("Back 5 seconds", language: language), symbol: "gobackward.5") {
                 model.skipReference(by: -5)
             }
             .disabled(!canControlReference)
@@ -540,14 +533,14 @@ struct PracticeScreen: View {
             .buttonStyle(.plain)
             .disabled(model.phase == .startingPlayback)
             .accessibilityLabel(
-                copy(
-                    model.phase == .listening ? "音声を一時停止" : "音声を再生",
-                    model.phase == .listening ? "Pause reference audio" : "Play reference audio")
+                AppCopy.text(
+                    model.phase == .listening ? "Pause reference audio" : "practice.playAudio",
+                    language: language)
             )
             .accessibilityValue(
-                model.phase == .startingPlayback ? copy("準備中…", "Getting ready…") : "")
+                model.phase == .startingPlayback ? AppCopy.text("Getting ready…", language: language) : "")
 
-            transportButton(copy("5秒進む", "Forward 5 seconds"), symbol: "goforward.5") {
+            transportButton(AppCopy.text("Forward 5 seconds", language: language), symbol: "goforward.5") {
                 model.skipReference(by: 5)
             }
             .disabled(!canControlReference)
@@ -561,8 +554,10 @@ struct PracticeScreen: View {
             }
             .buttonStyle(.plain)
             .disabled(!canControlReference)
-            .accessibilityLabel(copy("会話を繰り返す", "Repeat dialogue"))
-            .accessibilityValue(model.repeatsReference ? copy("オン", "On") : copy("オフ", "Off"))
+            .accessibilityLabel(AppCopy.text("Repeat dialogue", language: language))
+            .accessibilityValue(
+                model.repeatsReference
+                    ? AppCopy.text("On", language: language) : AppCopy.text("Off", language: language))
         }
         .frame(maxWidth: .infinity)
     }
@@ -588,7 +583,7 @@ struct PracticeScreen: View {
         }
         .foregroundStyle(Theme.primaryText)
         .disabled(!canControlReference)
-        .accessibilityLabel(copy("再生速度", "Playback speed"))
+        .accessibilityLabel(AppCopy.text("Playback speed", language: language))
     }
 
     private func transportButton(_ label: String, symbol: String, action: @escaping () -> Void) -> some View {
@@ -612,13 +607,6 @@ struct PracticeScreen: View {
         Duration.seconds(max(0, seconds)).formatted(.time(pattern: .minuteSecond).locale(language.locale))
     }
 
-    private func copy(_ japanese: String, _ english: String) -> String {
-        AppCopy.text(japanese, english, language: language)
-    }
-
-    private func copy(_ japanese: String, _ english: String, _ arguments: CVarArg...) -> String {
-        AppCopy.text(japanese, english, language: language, arguments: arguments)
-    }
 }
 
 private struct RecordingElapsed: View {

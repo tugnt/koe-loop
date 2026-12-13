@@ -27,13 +27,13 @@ struct ProgressScreen: View {
             if history.status == .unavailable || history.status == .savedButSnapshotUnavailable {
                 ContentUnavailableView {
                     Label(
-                        copy("練習履歴を読み込めません", "Practice history is unavailable"),
+                        AppCopy.text("Practice history is unavailable", language: language),
                         systemImage: "externaldrive.badge.exclamationmark"
                     )
                 } description: {
                     Text(historyUnavailableMessage)
                 } actions: {
-                    Button(copy("再試行", "Retry"), systemImage: "arrow.clockwise") {
+                    Button(AppCopy.text("Retry", language: language), systemImage: "arrow.clockwise") {
                         Task { await history.retryLoading() }
                     }
                     .buttonStyle(.borderedProminent)
@@ -48,7 +48,7 @@ struct ProgressScreen: View {
             }
         }
         .background(Theme.canvas.ignoresSafeArea())
-        .navigationTitle(copy("進捗", "Progress"))
+        .navigationTitle(AppCopy.text("Progress", language: language))
         .navigationBarTitleDisplayMode(.large)
     }
 
@@ -70,31 +70,27 @@ struct ProgressScreen: View {
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 Text(
-                    copy(
-                        "毎日の練習が、日本語を話す力につながります。",
-                        "A little practice every day goes a long way.")
+                    AppCopy.text("A little practice every day goes a long way.", language: language)
                 )
                 .font(.body)
                 .foregroundStyle(LessonCatalogPalette.secondaryText)
                 .padding(.top, 3)
                 .padding(.bottom, 3)
 
-                sectionHeading(copy("今日の練習", "Your practice"))
+                sectionHeading(AppCopy.text("Your practice", language: language))
                 dailySummary(snapshot: snapshot)
 
-                sectionHeading(copy("今週", "This week"))
+                sectionHeading(AppCopy.text("This week", language: language))
                 weeklySummary(snapshot: snapshot)
 
                 HStack(alignment: .firstTextBaseline) {
-                    Text(copy("レッスンの進捗", "Lesson progress"))
+                    Text(AppCopy.text("Lesson progress", language: language))
                         .font(.title3.weight(.semibold))
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 8)
                     if case .content(let lessons) = lessonState, lessons.count > 2 {
                         Button(
-                            copy(
-                                showsAllLessons ? "表示を減らす" : "すべて表示",
-                                showsAllLessons ? "Show less" : "See all")
+                            AppCopy.text(showsAllLessons ? "Show less" : "See all", language: language)
                         ) {
                             withAnimation(.snappy(duration: 0.2)) { showsAllLessons.toggle() }
                         }
@@ -108,7 +104,7 @@ struct ProgressScreen: View {
 
                 lessonProgress(snapshot: snapshot)
 
-                sectionHeading(copy("最近の練習", "Recent practice"))
+                sectionHeading(AppCopy.text("Recent practice", language: language))
                 recentPractice
             }
             .padding(.horizontal, 20)
@@ -135,14 +131,14 @@ struct ProgressScreen: View {
 
             VStack(alignment: .leading, spacing: 5) {
                 Text(
-                    copy(
-                        "%lld / %lld 分", "%lld / %lld min",
+                    AppCopy.text(
+                        "%lld / %lld min", language: language,
                         Int((snapshot.dailyRecordingSeconds / 60).rounded()), dailyGoalMinutes)
                 )
                 .font(.title2.weight(.bold).monospacedDigit())
                 .fixedSize(horizontal: false, vertical: true)
 
-                Text(copy("今日の録音時間", "Today's recording time"))
+                Text(AppCopy.text("Today's recording time", language: language))
                     .font(.subheadline)
                     .foregroundStyle(LessonCatalogPalette.secondaryText)
 
@@ -161,14 +157,12 @@ struct ProgressScreen: View {
 
     private var historyUnavailableMessage: String {
         if history.status == .savedButSnapshotUnavailable {
-            return copy(
-                "練習は保存されましたが、履歴を更新できませんでした。もう一度お試しください。",
-                "Your practice was saved, but the history could not be refreshed. Try again."
+            return AppCopy.text(
+                "Your practice was saved, but the history could not be refreshed. Try again.", language: language
             )
         }
-        return copy(
-            "保存データを読み込めませんでした。もう一度お試しください。",
-            "Your saved progress could not be loaded. Try again."
+        return AppCopy.text(
+            "Your saved progress could not be loaded. Try again.", language: language
         )
     }
 
@@ -191,19 +185,15 @@ struct ProgressScreen: View {
 
     private func dailyGoalMessage(snapshot: ProgressSnapshot) -> String {
         let remainingSeconds = max(0, Double(dailyGoalMinutes * 60) - snapshot.dailyRecordingSeconds)
-        if remainingSeconds == 0 { return copy("今日の目標を達成しました", "Daily goal reached") }
+        if remainingSeconds == 0 { return AppCopy.text("Daily goal reached", language: language) }
         if snapshot.dailyRecordingSeconds == 0 {
             if !snapshot.hasAnyHistory {
-                return copy(
-                    "練習を完了すると録音時間を記録します",
-                    "Complete a shadowing session to track recording time")
+                return AppCopy.text("Complete a shadowing session to track recording time", language: language)
             }
-            return copy(
-                "以前の練習には録音時間の記録がありません",
-                "Earlier sessions have no recording duration")
+            return AppCopy.text("Earlier sessions have no recording duration", language: language)
         }
         let remainingMinutes = Int(ceil(remainingSeconds / 60))
-        return copy("目標まであと%lld分", "%lld min to your daily goal", remainingMinutes)
+        return AppCopy.text("%lld min to your daily goal", language: language, remainingMinutes)
     }
 
     private func weeklySummary(snapshot: ProgressSnapshot) -> some View {
@@ -220,7 +210,7 @@ struct ProgressScreen: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(Theme.ink)
-                .accessibilityLabel(copy("前の週", "Previous week"))
+                .accessibilityLabel(AppCopy.text("Previous week", language: language))
 
                 Spacer(minLength: 4)
                 Text(weekRangeLabel(snapshot: snapshot))
@@ -242,7 +232,7 @@ struct ProgressScreen: View {
                 .foregroundStyle(Theme.ink)
                 .disabled(weekOffset == 0)
                 .opacity(weekOffset == 0 ? 0.35 : 1)
-                .accessibilityLabel(copy("次の週", "Next week"))
+                .accessibilityLabel(AppCopy.text("Next week", language: language))
             }
 
             HStack(alignment: .bottom, spacing: 8) {
@@ -308,11 +298,11 @@ struct ProgressScreen: View {
         let seconds = snapshot.weeklyRecordingSeconds[selectedDayIndex]
         if seconds <= 0 {
             if snapshot.hasPractice(on: date) {
-                return copy("%@ · 練習済み（時間データなし）", "%@ · Practice logged, duration unavailable", weekday)
+                return AppCopy.text("%@ · Practice logged, duration unavailable", language: language, weekday)
             }
-            return copy("%@ · 練習記録なし", "%@ · No practice recorded", weekday)
+            return AppCopy.text("%@ · No practice recorded", language: language, weekday)
         }
-        return copy("%@ · 録音時間 %@", "%@ · Recording time: %@", weekday, durationLabel(seconds))
+        return AppCopy.text("%@ · Recording time: %@", language: language, weekday, durationLabel(seconds))
     }
 
     private func weekRangeLabel(snapshot: ProgressSnapshot) -> String {
@@ -332,27 +322,27 @@ struct ProgressScreen: View {
     private func lessonProgress(snapshot: ProgressSnapshot) -> some View {
         switch lessonState {
         case .loading:
-            ProgressView(copy("レッスンを読み込み中", "Loading lessons"))
+            ProgressView(AppCopy.text("Loading lessons", language: language))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 28)
 
         case .empty:
-            ContentUnavailableView(copy("レッスンがありません", "No lessons yet"), systemImage: "book")
+            ContentUnavailableView(AppCopy.text("No lessons yet", language: language), systemImage: "book")
 
         case .failure:
             ContentUnavailableView {
-                Label(copy("レッスンを読み込めません", "Couldn't load lessons"), systemImage: "wifi.exclamationmark")
+                Label(AppCopy.text("Couldn't load lessons", language: language), systemImage: "wifi.exclamationmark")
             } description: {
-                Text(copy("接続を確認して、もう一度お試しください。", "Check your connection and try again."))
+                Text(AppCopy.text("Check your connection and try again.", language: language))
             } actions: {
-                Button(copy("再試行", "Retry")) { Task { await refreshLessons() } }
+                Button(AppCopy.text("Retry", language: language)) { Task { await refreshLessons() } }
                     .buttonStyle(.borderedProminent)
                     .frame(minHeight: 44)
             }
 
         case .content(let lessons):
             if lessons.isEmpty {
-                ContentUnavailableView(copy("レッスンがありません", "No lessons yet"), systemImage: "book")
+                ContentUnavailableView(AppCopy.text("No lessons yet", language: language), systemImage: "book")
             } else {
                 let visibleLessons = showsAllLessons ? lessons : Array(lessons.prefix(2))
                 VStack(spacing: 0) {
@@ -387,7 +377,7 @@ struct ProgressScreen: View {
             Button {
                 let lesson =
                     completion.lessonTitle
-                    ?? copy("レッスン %lld", "Lesson %lld", completion.lessonNo)
+                    ?? AppCopy.text("progress.lessonNumber", language: language, completion.lessonNo)
                 selectedDetail = ProgressSheetDetail(title: dialogueName, message: "\(lesson) · \(metadata)")
             } label: {
                 HStack(spacing: 12) {
@@ -419,14 +409,16 @@ struct ProgressScreen: View {
                 .contentShape(.rect(cornerRadius: 16))
             }
             .buttonStyle(.plain)
-            .accessibilityHint(copy("練習の詳細を表示します", "Shows practice details"))
+            .accessibilityHint(AppCopy.text("Shows practice details", language: language))
         } else {
             ContentUnavailableView {
-                Label(copy("練習履歴はまだありません", "No completed sessions yet"), systemImage: "chart.bar.xaxis")
+                Label(
+                    AppCopy.text("progress.emptyHistory", language: language),
+                    systemImage: "chart.bar.xaxis")
             } description: {
-                Text(copy("練習を完了すると、ここに履歴が表示されます。", "Completed shadowing sessions will appear here."))
+                Text(AppCopy.text("Completed shadowing sessions will appear here.", language: language))
             } actions: {
-                Button(copy("レッスンを見る", "Browse lessons"), action: showLessons)
+                Button(AppCopy.text("Browse lessons", language: language), action: showLessons)
                     .buttonStyle(.borderedProminent)
                     .frame(minHeight: 44)
             }
@@ -436,11 +428,11 @@ struct ProgressScreen: View {
     private func recentMetadata(for completion: PracticeCompletion) -> String {
         let day =
             Calendar.current.isDateInToday(completion.completedAt)
-            ? copy("今日", "Today")
+            ? AppCopy.text("Today", language: language)
             : completion.completedAt.formatted(.dateTime.month(.abbreviated).day().locale(language.locale))
         var parts = [day]
         if let seconds = completion.durationSeconds, seconds > 0 { parts.append(durationLabel(seconds)) }
-        parts.append(copy("録音", "Recording"))
+        parts.append(AppCopy.text("progress.recording", language: language))
         return parts.joined(separator: " · ")
     }
 
@@ -448,14 +440,14 @@ struct ProgressScreen: View {
         if let title = completion.dialogueTitle?.trimmingCharacters(in: .whitespacesAndNewlines), !title.isEmpty {
             return title
         }
-        if let number = completion.dialogueNo { return copy("会話 %lld", "Dialogue %lld", number) }
-        return copy("シャドーイング", "Shadowing")
+        if let number = completion.dialogueNo { return AppCopy.text("Dialogue %lld", language: language, number) }
+        return AppCopy.text("Shadowing", language: language)
     }
 
     private func durationLabel(_ seconds: Double) -> String {
         let rounded = max(0, Int((seconds / 60).rounded()))
-        if rounded > 0 { return copy("%lld分", "%lld min", rounded) }
-        return copy("%lld秒", "%lld sec", Int(seconds.rounded()))
+        if rounded > 0 { return AppCopy.text("%lld min", language: language, rounded) }
+        return AppCopy.text("%lld sec", language: language, Int(seconds.rounded()))
     }
 
     private func sectionHeading(_ title: String) -> some View {
@@ -464,14 +456,6 @@ struct ProgressScreen: View {
             .accessibilityAddTraits(.isHeader)
             .padding(.top, 23)
             .padding(.bottom, 9)
-    }
-
-    private func copy(_ japanese: String, _ english: String) -> String {
-        AppCopy.text(japanese, english, language: language)
-    }
-
-    private func copy(_ japanese: String, _ english: String, _ arguments: CVarArg...) -> String {
-        AppCopy.text(japanese, english, language: language, arguments: arguments)
     }
 
     private static func todayWeekdayIndex() -> Int {
@@ -518,7 +502,7 @@ private struct ProgressLessonRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityHint(AppCopy.text("レッスンの進捗を表示", "Shows lesson progress", language: language))
+        .accessibilityHint(AppCopy.text("Shows lesson progress", language: language))
     }
 }
 
@@ -543,7 +527,7 @@ private struct ProgressDetailSheet: View {
                 .foregroundStyle(LessonCatalogPalette.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 12)
-            Button(AppCopy.text("完了", "Done", language: language)) { dismiss() }
+            Button(AppCopy.text("common.done", language: language)) { dismiss() }
                 .font(.headline)
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, minHeight: 50)
